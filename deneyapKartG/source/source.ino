@@ -6,14 +6,37 @@
 #include <Deneyap_OLED.h>
 #include <Adafruit_MLX90614.h>
 
+#define KABLO_DEGISTI 0
+
+#if !KABLO_DEGISTI
+extern "C" {
+#include "driver/gpio.h"
+#include "esp_clk_tree.h"
+#include "esp_private/adc_share_hw_ctrl.h"
+#include "esp_private/esp_clk_tree_common.h"
+#include "esp_private/regi2c_ctrl.h"
+#include "esp_private/sar_periph_ctrl.h"
+#include "esp_rom_sys.h"
+#include "hal/adc_hal_common.h"
+#include "hal/adc_ll.h"
+#include "hal/adc_oneshot_hal.h"
+extern portMUX_TYPE rtc_spinlock;
+}
+#endif
+
 const char *WIFI_ADI = "SentiaCare";
 const char *WIFI_SIFRE = "berat3760";
 const char *PROFIL_URL = "http://192.168.4.2:8000/api/watch/profile";
 const char *DUSME_URL = "http://192.168.4.2:8000/api/watch/dropped";
 
+#if KABLO_DEGISTI
 const int NABIZ_PIN = A3;
-const int IVME_SDA = A2;
 const int IVME_SCL = A4;
+#else
+const int NABIZ_PIN = A4;
+const int IVME_SCL = A3;
+#endif
+const int IVME_SDA = A2;
 const int SICAKLIK_SDA = A0;
 const int SICAKLIK_SCL = A1;
 
@@ -24,6 +47,7 @@ const float DUSME_ESIK = 2.5;
 const unsigned long PROFIL_ARALIK = 3000;
 const unsigned long IVME_ARALIK = 20;
 const unsigned long NABIZ_ARALIK = 1000;
+const unsigned long NABIZ_KESINTI = 500;
 const unsigned long SICAKLIK_ARALIK = 5000;
 const unsigned long BILDIRIM_ARALIK = 3000;
 const unsigned long UYARI_SURESI = 5000;
@@ -195,6 +219,10 @@ bool sicaklikHazir = false;
 bool uyariAcik = false;
 bool bildirimBekliyor = false;
 
+volatile uint32_t okumaDenenen = 0;
+volatile uint32_t okumaGecerli = 0;
+volatile uint32_t sonOrnek = 0;
+
 unsigned long profilZaman = 0;
 unsigned long ivmeZaman = 0;
 unsigned long nabizZaman = 0;
@@ -212,18 +240,92 @@ void yaz(int satir, int sutun, String metin) {
   oled.putString(metin);
 }
 
+#if KABLO_DEGISTI
+void adcHazirla() {
+  analogReadMilliVolts(NABIZ_PIN);
+}
+
+bool adcOku(uint32_t &mv) {
+  mv = analogReadMilliVolts(NABIZ_PIN);
+  return true;
+}
+#else
+adc_oneshot_hal_ctx_t adc2;
+
+void adcHazirla() {
+  gpio_reset_pin((gpio_num_t)NABIZ_PIN);
+  gpio_set_direction((gpio_num_t)NABIZ_PIN, GPIO_MODE_DISABLE);
+  gpio_set_pull_mode((gpio_num_t)NABIZ_PIN, GPIO_FLOATING);
+
+  uint32_t saat = 0;
+  esp_clk_tree_src_get_freq_hz((soc_module_clk_t)ADC_DIGI_CLK_SRC_DEFAULT, ESP_CLK_TREE_SRC_FREQ_PRECISION_CACHED, &saat);
+  adc_oneshot_hal_cfg_t birim = {};
+  birim.unit = ADC_UNIT_2;
+  birim.work_mode = ADC_HAL_SINGLE_READ_MODE;
+  birim.clk_src = ADC_DIGI_CLK_SRC_DEFAULT;
+  birim.clk_src_freq_hz = saat;
+  adc_oneshot_hal_init(&adc2, &birim);
+  adc_oneshot_hal_chan_cfg_t kanal = {};
+  kanal.atten = ADC_ATTEN_DB_12;
+  kanal.bitwidth = ADC_BITWIDTH_12;
+  adc_oneshot_hal_channel_config(&adc2, &kanal, ADC_CHANNEL_0);
+  adc_apb_periph_claim();
+  sar_periph_ctrl_adc_oneshot_power_acquire();
+  esp_clk_tree_enable_src((soc_module_clk_t)ADC_DIGI_CLK_SRC_DEFAULT, true);
+}
+
+bool adcOku(uint32_t &mv) {
+  portENTER_CRITICAL(&rtc_spinlock);
+  ANALOG_CLOCK_ENABLE();
+  adc_oneshot_hal_setup(&adc2, ADC_CHANNEL_0);
+  adc_hal_calibration_init(ADC_UNIT_2);
+  adc_set_hw_calibration_code(ADC_UNIT_2, ADC_ATTEN_DB_12);
+  adc_oneshot_ll_clear_event(ADC_LL_EVENT_ADC2_ONESHOT_DONE);
+  adc_oneshot_ll_disable_all_unit();
+  adc_oneshot_ll_enable(ADC_UNIT_2);
+  adc_oneshot_ll_start(false);
+  esp_rom_delay_us(3);
+  adc_oneshot_ll_start(true);
+  int bekle = 0;
+  while (!adc_oneshot_ll_get_event(ADC_LL_EVENT_ADC2_ONESHOT_DONE) && bekle < 100) {
+    esp_rom_delay_us(1);
+    bekle++;
+  }
+  esp_rom_delay_us(3);
+  uint32_t ham = adc_oneshot_ll_get_raw_result(ADC_UNIT_2);
+  bool gecerli = bekle < 100 && adc_oneshot_ll_raw_check_valid(ADC_UNIT_2, ham);
+  adc_oneshot_ll_disable_all_unit();
+  adc_oneshot_ll_disable_channel(ADC_UNIT_2);
+  ANALOG_CLOCK_DISABLE();
+  portEXIT_CRITICAL(&rtc_spinlock);
+  mv = ham * 2900 / 4095;
+  return gecerli;
+}
+#endif
+
 void nabizGorevi(void *) {
   TickType_t zaman = xTaskGetTickCount();
   for (;;) {
     uint32_t toplam = 0;
-    for (int i = 0; i < NABIZ_OKUMA_SAYISI; i++) toplam += analogReadMilliVolts(NABIZ_PIN);
-    nabiz.ornekEkle((float)toplam / NABIZ_OKUMA_SAYISI, millis());
+    int adet = 0;
+    for (int i = 0; i < NABIZ_OKUMA_SAYISI; i++) {
+      uint32_t mv = 0;
+      okumaDenenen++;
+      if (!adcOku(mv)) continue;
+      toplam += mv;
+      adet++;
+    }
+    if (adet > 0) {
+      okumaGecerli += adet;
+      sonOrnek = millis();
+      nabiz.ornekEkle((float)toplam / adet, sonOrnek);
+    }
     vTaskDelayUntil(&zaman, pdMS_TO_TICKS(NABIZ_ORNEK_MS));
   }
 }
 
 void nabziBaslat() {
-  analogReadMilliVolts(NABIZ_PIN);
+  adcHazirla();
   bool tamam = xTaskCreate(nabizGorevi, "nabiz", 4096, NULL, 5, NULL) == pdPASS;
   Serial.println(tamam ? "Nabiz olcumu basladi" : "Nabiz olcumu baslatilamadi");
 }
@@ -330,8 +432,15 @@ void nabziGoster() {
   if (millis() - nabizZaman < NABIZ_ARALIK) return;
   nabizZaman = millis();
 
-  int bpm = nabiz.bpm();
-  Serial.printf("Sinyal: %d mV | Genlik: %d mV | BPM: %d\n", nabiz.sinyal(), nabiz.genlikMv(), bpm);
+  static uint32_t eskiDenenen = 0;
+  static uint32_t eskiGecerli = 0;
+  uint32_t denenen = okumaDenenen - eskiDenenen;
+  uint32_t gecerli = okumaGecerli - eskiGecerli;
+  eskiDenenen += denenen;
+  eskiGecerli += gecerli;
+  int okuma = denenen ? gecerli * 100 / denenen : 0;
+  int bpm = millis() - sonOrnek < NABIZ_KESINTI ? nabiz.bpm() : 0;
+  Serial.printf("Okuma: %%%d | Sinyal: %d mV | Genlik: %d mV | BPM: %d\n", okuma, nabiz.sinyal(), nabiz.genlikMv(), bpm);
 
   if (!profilHazir || uyariAcik) return;
   hattaGec(SDA, SCL);
