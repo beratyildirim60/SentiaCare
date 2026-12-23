@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canlı Sağlık Takibi</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <meta http-equiv="refresh" content="2">
+</head>
+<body>
+
+<main class="stage">
+
+  <!-- Sol Panel: Canlı Sensör Değerleri ve Düşme Durumu -->
+  <section class="panel" aria-labelledby="monitor-title">
+
+    <header class="panel-head">
+      <p class="eyebrow">
+        <span class="pulse" aria-hidden="true"></span>
+        Canlı Telemetri
+      </p>
+
+      <h1 id="monitor-title">Sağlık ve hareket takibi</h1>
+
+      <p class="lead">
+        Saatten gelen anlık nabız, vücut sıcaklığı ve ivmeölçer düşme durumu buradan izlenir.
+      </p>
+    </header>
+
+    <div class="form">
+
+      <!-- Düşme Durumu Kartı (Düşme olduğunda 'is-alert' sınıfı eklenir) -->
+      <div id="fall-banner" class="alert-box is-safe" role="status" aria-live="polite">
+        <div class="alert-dot"></div>
+        <div>
+          <strong id="fall-title">Durum: {{msg}}</strong>
+          <p id="fall-msg"></p>
+        </div>
+      </div>
+
+      <!-- Nabız ve Sıcaklık Kartları -->
+      <div class="field-row">
+
+        <div class="metric-card">
+          <span class="metric-label">Nabız</span>
+          <div class="metric-value">
+            <strong id="bpm-val">—</strong>
+            <small>BPM</small>
+          </div>
+          <span class="metric-sub" id="bpm-status">{{bpm}}</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">Vücut Sıcaklığı</span>
+          <div class="metric-value">
+            <strong id="temp-val">—</strong>
+            <small>°C</small>
+          </div>
+          <span class="metric-sub" id="temp-status">{{c}}</span>
+        </div>
+
+      </div>
+
+      <div class="actions">
+        <button type="button" id="clear-alert-btn" class="btn btn-ghost">
+          Düşme Uyarısını Sıfırla
+        </button>
+        <a href="/" class="btn btn-primary" style="display:grid; place-items:center; text-decoration:none;">
+          Profil Ayarları
+        </a>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Sağ Panel: Yuvarlak Saat Önizlemesi -->

@@ -1,0 +1,482 @@
+:root {
+  --bg: #101418;
+  --bg-2: #1a2320;
+  --panel: #171e22;
+  --line: rgba(232, 236, 230, 0.12);
+  --text: #f3f6f2;
+  --muted: #9aa59c;
+  --mint: #7dcea0;
+  --mint-deep: #1f6b45;
+  --rose: #ff5d73;
+  --danger: #ffb4be;
+  --shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(900px 480px at 10% -10%, rgba(125, 206, 160, 0.18), transparent 60%),
+    radial-gradient(700px 420px at 100% 100%, rgba(255, 93, 115, 0.14), transparent 55%),
+    linear-gradient(160deg, var(--bg), var(--bg-2));
+}
+
+.stage {
+  width: min(1080px, calc(100% - 32px));
+  margin: 0 auto;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 48px;
+  align-items: center;
+  padding: 48px 0;
+}
+
+.panel-head .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--mint);
+}
+
+.pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 0 0 0 rgba(255, 93, 115, 0.7);
+  animation: beat 1.6s infinite;
+}
+
+@keyframes beat {
+  70% { box-shadow: 0 0 0 10px rgba(255, 93, 115, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 93, 115, 0); }
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.lead {
+  max-width: 46ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.form {
+  margin-top: 32px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: rgba(23, 30, 34, 0.86);
+  box-shadow: var(--shadow);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field label,
+.field legend {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+input[type="text"],
+input[type="number"] {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #101618;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+input:focus {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.blood-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.chip {
+  position: relative;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+
+.chip span {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #101618;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.chip input:focus-visible + span {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.chip input:checked + span {
+  background: #3a1620;
+  border-color: var(--rose);
+  color: #ffd0d6;
+}
+
+.form-error {
+  margin: 0 0 14px;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 16px;
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.btn-primary {
+  flex: 1;
+  background: linear-gradient(180deg, #8fe0b2, var(--mint));
+  color: #102117;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.05);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.preview {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+
+.preview-label {
+  margin: 0;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.watch {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  padding: 16px;
+  background:
+    linear-gradient(160deg, #d7ddd8, #6d756f 28%, #242826 62%, #9aa29b);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.35),
+    var(--shadow);
+}
+
+.crown,
+.button {
+  position: absolute;
+  right: -8px;
+  width: 10px;
+  border-radius: 4px;
+  background: #c5ccc7;
+}
+
+.crown {
+  top: 78px;
+  height: 46px;
+}
+
+.button {
+  top: 140px;
+  height: 28px;
+}
+
+.screen {
+  height: 100%;
+  border-radius: 50%;
+  padding: 34px 46px 30px;
+  background:
+    radial-gradient(120px 80px at 50% 0%, rgba(255, 93, 115, 0.22), transparent 70%),
+    #0c1012;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.screen-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--mint);
+}
+
+.screen-top svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--rose);
+}
+
+.avatar {
+  width: 52px;
+  height: 52px;
+  margin-top: 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #24312b;
+  color: var(--mint);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.watch-name {
+  margin: 8px 0 0;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.watch-sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stats {
+  width: 100%;
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stats div {
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.stats span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stats strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+}
+
+.watch-note {
+  margin: 8px 0 0;
+  max-width: 16ch;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #c9d2cb;
+}
+
+.screen.is-saved .avatar {
+  background: var(--mint-deep);
+  color: #e9fff3;
+}
+
+@media (max-width: 860px) {
+  .stage {
+    grid-template-columns: 1fr;
+    padding: 28px 0 48px;
+    gap: 28px;
+  }
+
+  .preview {
+    order: -1;
+  }
+
+  .watch {
+    width: 280px;
+    height: 280px;
+  }
+}
+
+@media (max-width: 560px) {
+  .field-row,
+  .blood-grid,
+  .actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions {
+    display: grid;
+  }
+
+  .blood-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* --- Canlı İzleme ve Düşme Uyarısı Stilleri --- */
+
+.alert-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: #101618;
+  transition: all 0.25s ease;
+}
+
+.alert-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--mint);
+}
+
+.alert-box strong {
+  display: block;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.alert-box p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Düşme Algılandı Durumu */
+.alert-box.is-alert {
+  background: rgba(255, 93, 115, 0.14);
+  border-color: var(--rose);
+}
+
+.alert-box.is-alert .alert-dot {
+  background: var(--rose);
+  box-shadow: 0 0 0 0 rgba(255, 93, 115, 0.7);
+  animation: beat 1.2s infinite;
+}
+
+.alert-box.is-alert strong {
+  color: var(--danger);
+}
+
+/* Metrik (Nabız ve Sıcaklık) Kartları */
+.metric-card {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: #101618;
+  margin-bottom: 18px;
+}
+
+.metric-label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.metric-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+
+.metric-value strong {
+  font-size: 32px;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.metric-value small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mint);
+}
+
+.metric-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Saat Ekranı Düşme Alarmı Görünümü */
+.screen.is-alert {
+  background:
+    radial-gradient(140px 100px at 50% 10%, rgba(255, 93, 115, 0.45), transparent 75%),
+    #1c0b0e;
+}
+
+.screen.is-alert .avatar {
+  background: var(--rose);
+  color: #fff;
+}
+
+.screen.is-alert .watch-name {
+  color: var(--danger);
+}

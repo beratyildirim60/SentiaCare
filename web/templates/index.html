@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sağlık Profili</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<main class="stage">
+
+  <section class="panel" aria-labelledby="page-title">
+
+    <header class="panel-head">
+      <p class="eyebrow">
+        <span class="pulse" aria-hidden="true"></span>
+        Sağlık
+      </p>
+
+      <h1 id="page-title">Kullanıcı bilgileri</h1>
+
+      <p class="lead">
+        İsim, kan grubu ve yaş saatin sağlık ekranında görünür.
+        Bilgiler cihazda saklanır.
+      </p>
+    </header>
+
+    <form
+      action="/api/watch/profile"
+      method="POST"
+      class="form"
+    >
+
+      <div class="field-row">
+
+        <div class="field">
+          <label for="first-name">İsim</label>
+          <input
+            id="first-name"
+            name="name"
+            type="text"
+            maxlength="32"
+            placeholder="Berat"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="last-name">Soyisim</label>
+          <input
+            id="last-name"
+            name="lastName"
+            type="text"
+            maxlength="32"
+            placeholder="Yıldırım"
+            required
+          >
+        </div>
+
+      </div>
+
+      <fieldset class="field">
+
+        <legend>Kan grubu</legend>
+
+        <div class="blood-grid">
+
+          <label class="chip">
+            <input type="radio" name="blood" value="A+" required>
+            <span>A+</span>
+          </label>
+
+          <label class="chip">
+            <input type="radio" name="blood" value="A-">
+            <span>A−</span>
+          </label>
+
+          <label class="chip">
+            <input type="radio" name="blood" value="B+">
+            <span>B+</span>
+          </label>
+
+          <label class="chip">
+            <input type="radio" name="blood" value="B-">
+            <span>B−</span>
+          </label>
+
+          <label class="chip">
+            <input type="radio" name="blood" value="AB+">
+            <span>AB+</span>
+          </label>
+
+          <label class="chip">
+            <input type="radio" name="blood" value="AB-">
+            <span>AB−</span>
+          </label>
+
+          <label class="chip">
+            <input type="radio" name="blood" value="0+">
+            <span>0+</span>
+          </label>
+
+          <label class="chip">
+            <input type="radio" name="blood" value="0-">
+            <span>0−</span>
+          </label>
+
+        </div>
+
+      </fieldset>
+
+      <div class="field">
+        <label for="age">Yaş</label>
+
+        <input
+          id="age"
+          name="age"
+          type="number"
+          min="1"
+          max="120"
+          placeholder="28"
+          required
+        >
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">
+          Sağlık ekranına kaydet
+        </button>
+
+        <button
+          type="reset"
+          class="btn btn-ghost"
+        >
+          Temizle
+        </button>
+      </div>
+
+    </form>
+
+  </section>
+
+  <aside class="preview" aria-label="Saat önizlemesi">
+
+    <p class="preview-label">Saat · Sağlık</p>
+
+    <div class="watch">
+
+      <span class="crown"></span>
+      <span class="button"></span>
+
+      <div class="screen">
+
+        <div class="screen-top">
+          <span>SAĞLIK</span>
+        </div>
+
+        <div class="avatar">?</div>
+
+        <p class="watch-name">İsim bekleniyor</p>
+        <p class="watch-sub">Profil henüz yok</p>
+
+        <div class="stats">
+          <div>
+            <span>Kan</span>
+            <strong>—</strong>
+          </div>
+
+          <div>
+            <span>Yaş</span>
+            <strong>—</strong>
+          </div>
+        </div>
+
+        <p class="watch-note">
+          Acil bilgileri buradan okunur
+        </p>
+
+      </div>
+    </div>
+
+  </aside>
+
+</main>
+
+</body>
+</html>
